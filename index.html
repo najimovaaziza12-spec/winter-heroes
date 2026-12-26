@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Qishki Qahramonlar — VIP Qishki Ertak</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Yuqori panel -->
+  <header class="top-bar">
+    <div class="top-left-cluster">
+      <div class="sound-control" id="soundControl">
+        <button id="soundBtn" type="button" class="sound-sticker winter-ornament ribbon-tag" aria-expanded="false" title="Ovoz sozlamalari">
+          <span class="sticker-badge" aria-hidden="true">❄️🔔🔊</span>
+          <span id="soundLabel">Ovoz</span>
+          <span class="mini-flake" aria-hidden="true">✦</span>
+        </button>
+
+        <div id="soundPopover" class="sound-popover hidden tinsel-card" role="dialog" aria-label="Ovoz boshqaruvi">
+          <div class="sound-popover-header">
+            <span>❄️ Qishki Ovoz</span>
+            <button id="toggleMuteBtn" type="button" class="mini-btn">To‘xtatish</button>
+          </div>
+          <div class="volume-row">
+            <label for="volumeSlider">❄️ Balandlik: <strong id="volumeValue">70%</strong></label>
+            <input id="volumeSlider" type="range" min="0" max="100" step="1" value="70" />
+          </div>
+          <div class="track-list-title">✦ 6 ta sara qishki ohang</div>
+          <div id="trackList" class="track-list">
+            <button type="button" class="track-btn active" data-track="0"><span>1. Qor Qo‘ng‘irog‘i</span><span>🔔</span></button>
+            <button type="button" class="track-btn" data-track="1"><span>2. Sokin Vodiy</span><span>❄️</span></button>
+            <button type="button" class="track-btn" data-track="2"><span>3. Muzli Raqs</span><span>✦</span></button>
+            <button type="button" class="track-btn" data-track="3"><span>4. Shimoliy Sehr</span><span>🌌</span></button>
+            <button type="button" class="track-btn" data-track="4"><span>5. Qishki Ertak Valsi</span><span>🎀</span></button>
+            <button type="button" class="track-btn" data-track="5"><span>6. Yulduzli Tun</span><span>⭐</span></button>
+          </div>
+        </div>
+      </div>
+
+      <button id="pauseBtn" type="button" class="top-icon-btn winter-ornament" title="Pauza / Davom etish" aria-label="Pauza">
+        <span id="pauseIcon">⏸️</span>
+        <span id="pauseLabel">Pauza</span>
+      </button>
+
+      <button id="vipPanelBtn" type="button" class="top-icon-btn vip-btn winter-ornament" title="VIP Panel" aria-label="VIP Panel">
+        <span>👑</span>
+        <span>VIP Panel</span>
+      </button>
+    </div>
+
+    <!-- Level mode progress panel -->
+    <div id="levelProgress" class="level-progress hidden tinsel-card" aria-live="polite">
+      <div class="lp-snow-trim" aria-hidden="true"></div>
+      <span id="lpLevelBadge" class="lp-badge">❄️ Lv 1</span>
+      <div class="lp-track-wrap">
+        <div class="lp-track">
+          <div id="lpFill" class="lp-fill"></div>
+          <span id="lpRunner" class="lp-runner" aria-hidden="true">✦</span>
+        </div>
+        <span class="lp-goal-icon" aria-hidden="true">🎀</span>
+      </div>
+      <span id="lpRemaining" class="lp-remaining">220 m qoldi</span>
+    </div>
+
+    <div class="top-right-cluster">
+      <div class="hud winter-ornament tinsel-card">
+        <span>❄️ Rejim: <strong id="modeName">Endless</strong></span>
+        <span>✦ Fon: <strong id="sceneName">Qorli Vodiy</strong></span>
+        <span>⭐ Ball: <strong id="score">0</strong></span>
+        <span>👑 Rekord: <strong id="best">0</strong></span>
+      </div>
+
+      <div class="candy-wallet winter-ornament tinsel-card" title="Ertak Konfeti balansi">
+        <span class="candy-icon-badge" aria-hidden="true">🍭</span>
+        <span class="candy-label">Ertak Konfeti</span>
+        <strong id="candyCount" class="candy-count">0</strong>
+      </div>
+
+      <button id="openShopBtn" type="button" class="shop-top-btn winter-ornament" title="VIP Bozor (Shop)">
+        <span>🛍️</span>
+        <span>Shop</span>
+      </button>
+    </div>
+  </header>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Bosh menyu / Sozlamalar -->
+  <div id="startScreen" class="overlay">
+    <div class="card menu-card winter-ornament tinsel-card">
+      <div class="menu-top-row">
+        <span class="badge ribbon-tag">✨🎀 VIP Qishki Ertak ❄️</span>
+        <button id="dailyGiftBtn" type="button" class="top-icon-btn gift-btn winter-ornament" title="Kunlik Sovg‘a" aria-label="Kunlik Sovg‘a">
+          <span>🎁</span>
+          <span>Sovg‘a</span>
+          <span id="giftDot" class="notify-dot" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <h1>❄️ Qishki Qahramonlar ❄️</h1>
+      <div class="winter-lights" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <p>
+        ✦ Qahramon, o‘ynash rejimi va qishki fonni tanlang. Ertak Konfeti (🍭), Qalqon va Kofe (☕️) yig‘ing, kvestlar hamda 6-bosqichni yakunlang, 10 ta nishonni oching! ❄️
+      </p>
+
+      <!-- 1. Rejim tanlash: Endless mode yoki Level mode (Lv 1 - Lv 6) -->
+      <div class="menu-section">
+        <div class="section-title ribbon-label">O‘ynash rejimi</div>
+        <div class="mode-switch">
+          <button id="modeEndlessBtn" type="button" class="choice-btn active" data-mode="endless">
+            ❄️ Endless mode
+          </button>
+          <button id="modeLevelBtn" type="button" class="choice-btn" data-mode="level">
+            👑 Level mode (Lv 1–6)
+          </button>
+        </div>
+
+        <div id="levelPicker" class="level-grid hidden">
+          <button type="button" class="level-btn active" data-level="1">Lv 1</button>
+          <button type="button" class="level-btn locked" data-level="2">🔒 Lv 2</button>
+          <button type="button" class="level-btn locked" data-level="3">🔒 Lv 3</button>
+          <button type="button" class="level-btn locked" data-level="4">🔒 Lv 4</button>
+          <button type="button" class="level-btn locked" data-level="5">🔒 Lv 5</button>
+          <button type="button" class="level-btn locked" data-level="6">🔒 Lv 6</button>
+        </div>
+        <div id="levelDesc" class="level-desc hidden">
+          Lv 1 (220 m): Muzli yoriqlar, uchar bug‘u va maxsus kutib olish.
+        </div>
+      </div>
+
+      <!-- 2. Bo'limlar va qahramon tanlash -->
+      <div class="menu-section">
+        <div class="section-title ribbon-label">Qahramonni tanlang (Dinozavrlar • Qishki hayvonlar • Shaklli qahramonlar)</div>
+        <div id="categoryTabs" class="category-tabs" role="tablist" aria-label="Qahramon bo‘limlari">
+          <button type="button" class="tab-btn active" data-category="dinos">🦕 Dinozavrlar</button>
+          <button type="button" class="tab-btn" data-category="animals">🐻‍❄️ Qishki hayvonlar</button>
+          <button type="button" class="tab-btn" data-category="shapes">💎 Shaklli qahramonlar</button>
+        </div>
+        <div id="characterGrid" class="char-grid"></div>
+      </div>
+
+      <!-- 3. Asosiy qishki fonlar (6 xil fon + Avtomatik) -->
+      <div class="menu-section">
+        <div class="section-title ribbon-label">Asosiy qishki fonlar</div>
+        <div id="bgGrid" class="bg-grid">
+          <button type="button" class="bg-btn active" data-bg="auto">✨ Avtomatik</button>
+          <button type="button" class="bg-btn" data-bg="valley">🏔️ Qorli Vodiy</button>
+          <button type="button" class="bg-btn" data-bg="city">🏙️ Qishki Shahar</button>
+          <button type="button" class="bg-btn" data-bg="forest">🌲 Qishki O‘rmon</button>
+          <button type="button" class="bg-btn" data-bg="fairytale">🏰 Qishki Ertak</button>
+          <button type="button" class="bg-btn" data-bg="lake">🧊 Muzli Ko‘l</button>
+          <button type="button" class="bg-btn" data-bg="night">🌠 Yulduzli Qish</button>
+        </div>
+      </div>
+
+      <!-- 4. 6 ta Qishki Kvest va 6-Bosqich -->
+      <div class="menu-section">
+        <div class="section-title ribbon-label">6 ta Qishki Kvest va 6-Bosqich</div>
+        <div id="questHubGrid" class="quest-hub-grid"></div>
+      </div>
+
+      <!-- 5. 10 ta Nishon Jadvali -->
+      <div class="menu-section">
+        <div class="section-title ribbon-label">10 ta Qishki Nishon Jadvali</div>
+        <div id="badgesGrid" class="badges-grid"></div>
+      </div>
+
+      <div class="hints">
+        <span>❄️ <b>Space / ↑ / W / Bosish</b> — Sakrash</span>
+        <span>✦ <b>↓ / S</b> — Egilish</span>
+        <span>🍭 <b>Ertak Konfeti</b> — Balans va Shop</span>
+        <span>☕️ <b>Kofe</b> — Mo‘tadil tezlik</span>
+      </div>
+
+      <div class="win-actions">
+        <button id="startBtn" type="button" class="primary-btn">❄️ O‘yinni boshlash</button>
+        <button id="menuShopBtn" type="button" class="secondary-btn">🛍️ VIP Bozor (Shop)</button>
+        <button id="openGuideBtn" type="button" class="secondary-btn">🎀 Qishki Qo‘llanma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIP Panel oynasi -->
+  <div id="vipPanelModal" class="overlay hidden">
+    <div class="card vip-modal-card winter-ornament tinsel-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge ribbon-tag">👑✨ VIP Boshqaruv</span>
+          <h2>VIP Panel</h2>
+        </div>
+        <button id="closeVipPanelBtn" type="button" class="secondary-btn">✕ Yopish</button>
+      </div>
+
+      <div class="vip-block">
+        <h3>❄️ Qor va Kayfiyat Sozlagichi</h3>
+        <div class="vip-row">
+          <button type="button" class="choice-btn snow-density-btn active" data-snow="soft">Sokin Qor</button>
+          <button type="button" class="choice-btn snow-density-btn" data-snow="heavy">Qalin Qor</button>
+          <button type="button" class="choice-btn snow-density-btn" data-snow="festive">Bayramona</button>
+        </div>
+        <div class="vip-row">
+          <button id="toggleDecorBtn" type="button" class="secondary-btn">🎀 Bezellar va Chiroqlar: Yoqiq</button>
+        </div>
+      </div>
+
+      <div class="vip-block">
+        <h3>✨ Sehrli Obraz Kaliti</h3>
+        <div class="vip-row">
+          <button type="button" class="choice-btn outfit-btn active" data-outfit="scarf">🧣 Qishki Sharf</button>
+          <button type="button" class="choice-btn outfit-btn" data-outfit="crown">👑 Ertak Toji</button>
+          <button type="button" class="choice-btn outfit-btn" data-outfit="star">⭐ Yulduz Halo</button>
+          <button type="button" class="choice-btn outfit-btn" data-outfit="trail">❄️ Muz Izi</button>
+        </div>
+      </div>
+
+      <div class="vip-block">
+        <h3>🎯 Tezkor Qishki Mini-Vazifa</h3>
+        <div id="miniQuestBox" class="mini-quest-box">
+          <div id="miniQuestText">10 ta Ertak Konfeti yig‘ing</div>
+          <div class="mini-quest-meta">
+            <span id="miniQuestProgress">0 / 10</span>
+            <span id="miniQuestReward">+25 🍭</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kunlik Sovg'a oynasi -->
+  <div id="dailyGiftModal" class="overlay hidden">
+    <div class="card gift-modal-card winter-ornament tinsel-card">
+      <span class="badge ribbon-tag">🎁❄️ Har Kunlik Ertak Sovg‘asi</span>
+      <h2>Kunlik Qishki Sovg‘a</h2>
+      <div id="giftVisualBox" class="gift-visual-box">🎁</div>
+      <p id="giftStatusText">Bugungi sehrli Ertak Konfeti va qalqon mukofotingizni oling!</p>
+      <div class="win-actions">
+        <button id="claimGiftBtn" type="button" class="primary-btn">🎁 Sovg‘ani olish</button>
+        <button id="closeGiftBtn" type="button" class="secondary-btn">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Qahramon Jonli Emotsiyalar oynasi (faqat emotsiyalar, kuchlarsiz) -->
+  <div id="moodModal" class="overlay hidden">
+    <div class="card mood-modal-card winter-ornament tinsel-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge ribbon-tag">✨🎭 Jonli Emotsiyalar</span>
+          <h2 id="moodCharTitle">Jonli Emotsiyalar</h2>
+        </div>
+        <button id="closeMoodBtn" type="button" class="secondary-btn">✕ Yopish</button>
+      </div>
+
+      <canvas id="moodCanvas" width="420" height="220" class="mood-canvas"></canvas>
+
+      <div id="moodEmotionLabel" class="mood-emotion-label">Kayfiyat: Quvonch</div>
+      <div id="moodActions" class="mood-actions">
+        <button type="button" class="choice-btn active mood-act-btn" data-mood="joy">😄 Quvonch</button>
+        <button type="button" class="choice-btn mood-act-btn" data-mood="spin">🌀 Aylanish</button>
+        <button type="button" class="choice-btn mood-act-btn" data-mood="jump">🦘 Sakrash</button>
+        <button type="button" class="choice-btn mood-act-btn" data-mood="surprise">😲 Hayrat</button>
+        <button type="button" class="choice-btn mood-act-btn" data-mood="hero">🦸 Qahramonona</button>
+      </div>
+
+      <div class="win-actions">
+        <button id="moodSelectCharBtn" type="button" class="primary-btn">✅ Shu qahramonni tanlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 ta Qishki Kvest topshiriq oynasi (faqat "O'yinda bajarish") -->
+  <div id="questModal" class="overlay hidden">
+    <div class="card quest-modal-card winter-ornament tinsel-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge ribbon-tag">⚔️❄️ Qishki Kvest Oynasi</span>
+          <h2 id="questModalTitle">Kvest</h2>
+        </div>
+        <button id="closeQuestBtn" type="button" class="secondary-btn">✕ Yopish</button>
+      </div>
+
+      <p id="questModalDesc">Kvest tavsifi</p>
+      <div id="questModalStatus" class="quest-status-pill">Holat: Jarayonda</div>
+
+      <div id="questInteractiveArea" class="quest-interactive-area"></div>
+
+      <div class="win-actions">
+        <button id="startQuestPlayBtn" type="button" class="primary-btn">🎮 O‘yinda bajarish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kvest bajarilganda ochiladigan quvnoq tabrik oynasi -->
+  <div id="questCongratModal" class="overlay hidden">
+    <div class="card quest-congrat-card winter-ornament tinsel-card">
+      <span class="badge win-badge ribbon-tag">🎉✨ Kvest Yakunlandi!</span>
+      <h2 id="questCongratTitle">Kvest Bajarildi!</h2>
+      <div class="gift-visual-box">🏆</div>
+      <p id="questCongratDesc">Tabriklaymiz! Topshiriq muvaffaqiyatli bajarildi.</p>
+      <div class="win-actions">
+        <button id="closeQuestCongratBtn" type="button" class="primary-btn">✨ Davom etish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIP Bozor (Shop) oynasi: Qahramonlar va Orqa Fon + Buy / Close -->
+  <div id="shopModal" class="overlay hidden">
+    <div class="card shop-modal-card winter-ornament tinsel-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge ribbon-tag">🍭👑 VIP Bozor (Shop)</span>
+          <h2>VIP Bozor</h2>
+        </div>
+        <div class="shop-header-right">
+          <div class="candy-wallet compact">
+            <span>🍭</span>
+            <strong id="shopCandyCount">0</strong>
+          </div>
+          <button id="closeShopBtn" type="button" class="secondary-btn">✕ Yopish</button>
+        </div>
+      </div>
+
+      <div class="shop-tabs">
+        <button id="shopTabChars" type="button" class="tab-btn active" data-shoptab="chars">🦕 Qahramonlar</button>
+        <button id="shopTabBgs" type="button" class="tab-btn" data-shoptab="bgs">🌌 Orqa Fon</button>
+      </div>
+
+      <div id="shopItemsGrid" class="shop-grid"></div>
+
+      <div id="shopInspectBox" class="shop-inspect-box hidden">
+        <div class="shop-inspect-info">
+          <strong id="inspectTitle">Element</strong>
+          <span id="inspectPrice">0 🍭</span>
+        </div>
+        <p id="inspectDesc">Tavsif</p>
+        <div id="inspectAlert" class="shop-alert hidden"></div>
+        <div class="win-actions">
+          <button id="confirmBuyBtn" type="button" class="primary-btn">Buy</button>
+          <button id="closeInspectBtn" type="button" class="secondary-btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Qishki Qo'llanma oynasi -->
+  <div id="guideScreen" class="overlay hidden">
+    <div class="card guide-card winter-ornament tinsel-card">
+      <div class="guide-header">
+        <div>
+          <span class="badge ribbon-tag">❄️🎀 Ertaknamo Yo‘riqnoma</span>
+          <h2>❄️ Qishki Qo‘llanma (To‘liq)</h2>
+        </div>
+        <button id="closeGuideBtn" type="button" class="secondary-btn">✕ Yopish</button>
+      </div>
+      <div class="winter-lights" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div id="guideScrollBody" class="guide-scroll-body">
+        <div class="guide-section-heading">🍭 1. Ertak Konfeti, Bonuslar va Shop</div>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <div class="guide-icon">🍭</div>
+            <div class="guide-meta">
+              <div class="guide-name">Ertak Konfeti (🍭)</div>
+              <span class="guide-origin">✦ Yagona asosiy valyuta</span>
+              <div class="guide-desc">Yig‘ilgan har bir Ertak Konfeti (🍭) balansingizga qo‘shiladi. Yo‘ldagi boshqa shirinliklar faqat bezak sifatida chiqadi.</div>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-icon">🛡️☕️</div>
+            <div class="guide-meta">
+              <div class="guide-name">Qalqon va Kofe (☕️)</div>
+              <span class="guide-origin">✦ Himoya va mo‘tadil tezlik</span>
+              <div class="guide-desc">Qalqon to‘siqdan himoya qiladi, Kofe (☕️) esa o‘rtacha, boshqariladigan tezlik, maxsus vizual va ovoz beradi.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-section-heading">🦕 2. Qahramonlar, Narxlar va Jonli Emotsiyalar</div>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <div class="guide-icon">💎</div>
+            <div class="guide-meta">
+              <div class="guide-name">3 Kategoriya va Narx Tartibi</div>
+              <span class="guide-origin">0 • 50 • 100 • 200 • 500 • 1000 🍭</span>
+              <div class="guide-desc">Dinozavrlar, Qishki hayvonlar va Shaklli qahramonlarda (Muz Uchburchagi ham bor) 1-qahramon bepul, keyingilari shu tartibda ochiladi.</div>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-icon">🎭</div>
+            <div class="guide-meta">
+              <div class="guide-name">Jonli Emotsiyalar</div>
+              <span class="guide-origin">Kartochka bosilganda ochiladi</span>
+              <div class="guide-desc">Har bir qahramon o‘z tanasi va ranglarida ko‘rinadi; oynada quvnoq emotsiyalarni kuzatish va qahramonni tanlash mumkin.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-section-heading">❄️ 3. Fonlar, 6-Bosqich va 10 ta Nishon</div>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <div class="guide-icon">🏙️🌌</div>
+            <div class="guide-meta">
+              <div class="guide-name">6 Asosiy Fon + Avtomatik & VIP Fonlar</div>
+              <span class="guide-origin">Qishki Shahar, Vodiy, O‘rmon, Ertak, Ko‘l, Yulduzli</span>
+              <div class="guide-desc">Shahar ko‘chalari va binolari bilan boyitilgan muhitlar, Avtomatik rejim hamda Shop’da 3 ta maxsus fon mavjud.</div>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-icon">🏆🏅</div>
+            <div class="guide-meta">
+              <div class="guide-name">Kvestlar, 6-Bosqich va 10 Nishon</div>
+              <span class="guide-origin">1–5 kvest → 6-bosqich ochiladi</span>
+              <div class="guide-desc">Kvestlar o‘yinda bajarilganda avtomatik tabrik va ovoz chiqadi; 1–5-kvestlardan so‘ng qiyinroq 6-bosqich sinovi ochiladi.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="win-actions">
+        <button id="guideStartBtn" type="button" class="primary-btn">❄️ Sayohatni boshlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level mode yutish oynasi -->
+  <div id="levelWin" class="overlay hidden">
+    <div class="card win-card winter-ornament tinsel-card">
+      <span class="badge win-badge ribbon-tag">✨👑 Bosqich Yakunlandi!</span>
+      <h1 id="winTitle">Lv 1 Yutildi!</h1>
+      <div class="winter-lights" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <p id="winDesc">Marra lentasidan muvaffaqiyatli o‘tdingiz. Keyingi bosqich ochildi!</p>
+      <div class="win-actions">
+        <button id="nextLevelBtn" type="button" class="primary-btn">Keyingi bosqich</button>
+        <button id="replayWinBtn" type="button" class="secondary-btn">Qayta o‘ynash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tugash oynasi -->
+  <div id="gameOver" class="overlay hidden">
+    <div class="card winter-ornament tinsel-card">
+      <span class="badge ribbon-tag">❄️ Sayohat To‘xtadi</span>
+      <h1>O‘yin tugadi</h1>
+      <p id="finalStats">Ball: 0 | Rekord: 0</p>
+      <div class="win-actions">
+        <button id="restartBtn" type="button" class="primary-btn">❄️ Qayta o‘ynash</button>
+        <button id="menuBtn" type="button" class="secondary-btn">🎀 Menyu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pastki boshqaruv tugmalari -->
+  <div class="mobile-controls">
+    <button id="duckBtn" type="button" class="winter-ornament">❄️ Egilish (↓)</button>
+    <button id="jumpBtn" type="button" class="winter-ornament">✦ Sakrash (↑)</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
